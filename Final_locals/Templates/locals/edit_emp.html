@@ -1,0 +1,74 @@
+{% extends 'locals/base.html' %}  
+{% load quote_filters %}
+{% block content %}
+ <style>
+    th a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    th a:hover {
+      text-decoration: underline; 
+    }
+  </style>
+<!-- Header --> 
+<header class="bg-dark py-5">     
+    <div class="container px-4 px-lg-5 my-5">         
+        <div class="text-center text-white">             
+            <h1 class="display-4 fw-bolder">Administrative Interface</h1>         
+        </div>     
+    </div> 
+</header>  
+
+
+<section class="py-5">     
+    <div class="container px-4 px-lg-5 mt-5">         
+        <div class="row justify-content-center">  
+            <div class="col-12 mt-3">
+
+
+    <div class="container mt-5">
+        <h2 class="text-center">Edit Employee</h2>
+        <form method="POST">
+          {% csrf_token %}
+
+          <div class="form-group mb-3">
+            <label for="" class="label1">Associate ID</label>
+            <input type="text" name="associate_id" class="form-control" value="{{ employee.associate_id }}">
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="" class="label2">Username</label>
+            <input type="text" name="emp_username" class="form-control" value="{{ employee.emp_username }}">
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="" class="label1">Password</label>
+            <input type="text" name="emp_password" class="form-control" placeholder="Leave blank for current password">
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="" class="label1">First Name</label>
+            <input type="text" name="emp_firstname" class="form-control" value="{{ employee.emp_firstname }}">
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="" class="label1">Last Name</label>
+            <input type="text" name="emp_lastname" class="form-control" value="{{ employee.emp_lastname }}">
+          </div>
+
+          <div class="text-center">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+
+        </form>
+      </div>
+
+<!-- Footer --> 
+<footer class="py-5 bg-dark">     
+    <div class="container">         
+        <p class="m-0 text-center text-white">Copyright &copy; Quote System 2025</p>     
+    </div> 
+</footer> 
+
+{% endblock %}

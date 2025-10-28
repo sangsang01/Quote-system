@@ -1,0 +1,298 @@
+{% extends 'locals/base.html' %}
+{% load quote_filters %}
+{% block content %}
+
+<div class="container mt-4">
+    {% if success %}
+    <div class="alert alert-success">
+        {{ success }}
+    </div>
+    {% endif %}
+    {% if not selected_customer %}
+    <h2 class="mb-4">Create Quote</h2>
+    
+    <!-- Customer Selection Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4>Customer Information</h4>
+        </div>
+        <div class="card-body">
+            {% if selected_customer %}
+                <!-- Display Selected Customer Information -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Customer ID:</strong> {{ selected_customer.custid }}</p>
+                        <p><strong>Name:</strong> {{ selected_customer.name }}</p>
+                        <p><strong>Contact:</strong> {{ selected_customer.contact }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Address:</strong> {{ selected_customer.street }}, {{ selected_customer.city }}</p>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Customer Selection Form -->
+                <form method="POST" action="{% url 'create_quote' %}">
+                    {% csrf_token %}
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" name="input_select_customer" 
+                               placeholder="Search by customer ID, name, or contact...">
+                        <button class="btn btn-outline-primary" type="submit" name="select_customer">Search</button>
+                    </div>
+                </form>
+                
+                <!-- Display customers list -->
+                <div class="mt-3">
+                    <h5>{% if customers_filtered %}Search Results:{% else %}All Customers:{% endif %}</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>City</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if customers_filtered %}
+                                    {% for customer in customers_filtered %}
+                                    <tr>
+                                        <td>{{ customer.custid }}</td>
+                                        <td>{{ customer.name }}</td>
+                                        <td>{{ customer.contact }}</td>
+                                        <td>{{ customer.city }}</td>
+                                        <td>
+                                            <form method="POST" action="{% url 'create_quote' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="confirm_customer" value="{{ customer.custid }}">
+                                                <button type="submit" class="btn btn-sm btn-success">Select</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">No customers found matching your search.</td>
+                                    </tr>
+                                    {% endfor %}
+                                    <!-- Return to full list button -->
+                                    <tr>
+                                        <td colspan="5" class="text-center">
+                                            <a href="{% url 'create_quote' %}" class="btn btn-secondary">Return to Full List</a>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    {% for customer in customers %}
+                                    <tr>
+                                        <td>{{ customer.custid }}</td>
+                                        <td>{{ customer.name }}</td>
+                                        <td>{{ customer.contact }}</td>
+                                        <td>{{ customer.city }}</td>
+                                        <td>
+                                            <form method="POST" action="{% url 'create_quote' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="confirm_customer" value="{{ customer.custid }}">
+                                                <button type="submit" class="btn btn-sm btn-success">Select</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {%endif%}
+    {% if selected_customer %}
+    <!-- Customer Information Section (Fixed - now displays when customer is selected) -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4>Customer Information</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Customer ID:</strong> {{ selected_customer.custid }}</p>
+                    <p><strong>Name:</strong> {{ selected_customer.name }}</p>
+                    <p><strong>Contact:</strong> {{ selected_customer.contact }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Address:</strong> {{ selected_customer.street }}, {{ selected_customer.city }}</p>
+                    
+                    <!-- Display Email if Available -->
+                    {% if customer_email %}
+                    <p><strong>Email:</strong> {{ customer_email }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Customer Email Form (Only Show if No Email Saved) -->
+            {% if not customer_email %}
+            <div class="row mt-3">
+                <div class="col-12">
+                    <form method="POST" action="{% url 'create_contact' %}">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="customer_email"><strong>Customer Email:</strong></label>
+                            <div class="input-group">
+                                <input type="email" class="form-control" id="customer_email" name="customer_email" 
+                                       placeholder="Enter customer email" required>
+                                <button type="submit" class="btn btn-success">Save Email</button>
+                            </div>
+                            <small class="form-text text-muted">Email is required for quote communications.</small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Item Management Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4>Add Items</h4>
+        </div>
+        <div class="card-body">
+            <!-- Add Item Form -->
+            <form method="POST" action="{% url 'create_quote' %}">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-5">
+                        <select name="part_id" class="form-select" required>
+                            <option value="" selected disabled>Select Item</option>
+                            {% for item in items %}
+                            <option value="{{ item.part_id }}">{{ item.part_id }} - {{ item.description }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" class="form-control" name="quantity" placeholder="Quantity" min="1" value="1" required>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" name="add_item" class="btn btn-success">Add Item</button>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Current Items in Quote -->
+            {% if quote_items %}
+            <div class="mt-4">
+                <h5>Current Items:</h5>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Part ID</th>
+                            <th>Description</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in quote_items %}
+                        <tr>
+                            <td>{{ item.part_id.part_id }}</td>
+                            <td>{{ item.part_id.description }}</td>
+                            <td>${{ item.unit_price }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ item.calculate_final_price }}</td>
+                            <td>
+                                <form method="POST" action="{% url 'create_quote' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="part_id" value="{{ item.part_id.part_id }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" name="remove_item" class="btn btn-sm btn-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Order Summary Section -->
+    <div class="row">
+        <div class="col-md-6">
+            <!-- Quote Notes Section -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4>Quote Notes</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{% url 'create_note' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <textarea class="form-control" name="note_text" rows="5" placeholder="Add notes about this quote..."></textarea>
+                        </div>
+                        <input type="hidden" name="quote_id" value="{{ quote.quote_id }}">
+                        <button type="submit" class="btn btn-info">Add Note</button>
+                    </form>
+                    
+                    <!-- Existing Notes -->
+                    {% if notes %}
+                    <div class="mt-3">
+                        <h5>Existing Notes:</h5>
+                        {% for note in notes %}
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <p class="mb-1">{{ note.note_text }}</p>
+                                <small class="text-muted">Added on: {{ note.created_at }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <!-- Summary and Actions -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4>Order Summary</h4>
+                </div>
+                <div class="card-body">
+                    {% if quote %}
+                    <div class="mb-3">
+                        <p><strong>Quote Number:</strong> {{ quote.order_number }}</p>
+                        <p><strong>Created Date:</strong> {{ quote.create_date }}</p>
+                        <p><strong>Status:</strong> {{ quote.status_id.status_name }}</p>
+                        <p><strong>Total Amount:</strong> ${{ quote.amount }}</p>
+                        <p><strong>Commission Rate:</strong> {{ quote.commission }}%</p>
+                        {% if customer_email %}
+                        <p><strong>Customer Email:</strong> {{ customer_email }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <form method="POST" action="" id="finalizeForm">
+                            {% csrf_token %}
+                            <button type="submit" name="finalze_quote" id="finalizeButton" class="btn btn-primary btn-lg">Send Quote</button>
+                        </form>
+                    </div>                    
+                    {% else %}
+                    <p class="text-center">No active quote available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <a href="{% url 'clear_quote' %}" class="btn btn-primary">Start New Quote</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+

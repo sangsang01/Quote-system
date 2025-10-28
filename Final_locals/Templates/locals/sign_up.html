@@ -1,0 +1,71 @@
+{% extends 'locals/base.html' %}
+{% block content %}
+<section class="py-5">
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card shadow">
+          <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Employee Sign Up</h3>
+          </div>
+          <div class="card-body">
+            {% if message %}
+              <div class="alert {% if success %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endif %}
+            
+            <form method="POST">
+              {% csrf_token %}
+              
+              <div class="mb-3">
+                <label for="{{ form.emp_firstname.id_for_label }}" class="form-label">First Name</label>
+                {{ form.emp_firstname }}
+              </div>
+              
+              <div class="mb-3">
+                <label for="{{ form.emp_lastname.id_for_label }}" class="form-label">Last Name</label>
+                {{ form.emp_lastname }}
+              </div>
+              
+              <div class="mb-3">
+                <label for="{{ form.emp_username.id_for_label }}" class="form-label">Username</label>
+                {{ form.emp_username }}
+              </div>
+              
+              <div class="mb-3">
+                <label for="{{ form.emp_password.id_for_label }}" class="form-label">Password</label>
+                {{ form.emp_password }}
+              </div>
+              
+              <div class="mb-3">
+                <label for="{{ form.emp_address.id_for_label }}" class="form-label">Address</label>
+                {{ form.emp_address }}
+              </div>
+
+              <div class="mb-3">
+                <label for="{{ form.position.id_for_label }}" class="form-label">Department</label>
+                {{ form.position }}
+                <div class="form-text text-muted">Your Associate ID will be auto-generated based on your department.</div>
+              </div>
+
+              {% if form.errors %}
+                <div class="alert alert-danger">
+                  <strong>Error!</strong> Please correct the errors below.
+                  {{ form.errors }}
+                </div>
+              {% endif %}
+              
+              <div class="d-grid gap-2">
+                <button class="btn btn-primary" type="submit">Create Employee Account</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

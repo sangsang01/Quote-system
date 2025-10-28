@@ -1,0 +1,122 @@
+
+-- Drop existing tables if they exist
+DROP TABLE IF EXISTS purchase_order;
+DROP TABLE IF EXISTS athorized_orders;
+DROP TABLE IF EXISTS quote_note;
+DROP TABLE IF EXISTS quote_line_item;
+DROP TABLE IF EXISTS quote;
+DROP TABLE IF EXISTS parts;
+DROP TABLE IF EXISTS employees;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS quote_status;
+DROP TABLE IF EXISTS discount;
+
+
+-- Create Customers Table
+CREATE TABLE customers (
+    custid INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    city VARCHAR(255),
+    street VARCHAR(255),
+    contact VARCHAR(255)
+);
+
+-- Create Employees Table
+CREATE TABLE employees (
+    emp_id INT AUTO_INCREMENT PRIMARY KEY,
+    emp_username VARCHAR(255) NOT NULL UNIQUE,
+    associate_id VARCHAR(10) NOT NULL UNIQUE, 
+    emp_password VARCHAR(255) NOT NULL,
+    emp_firstname VARCHAR(128) NOT NULL,	
+    emp_lastname  VARCHAR(128) NOT NULL,
+    position VARCHAR(255),
+    commission_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    status VARCHAR(10) DEFAULT 'ACTIVE',
+    emp_address VARCHAR(255)
+);
+
+-- Create Parts Table
+CREATE TABLE parts (
+    part_id INT AUTO_INCREMENT PRIMARY KEY,
+    description TEXT,
+    price DECIMAL(10,2) NOT NULL,
+    weight DECIMAL(10,2),
+    pictureURL VARCHAR(255)
+);
+
+-- Create Quote Status
+CREATE TABLE quote_status (
+    status_id INT AUTO_INCREMENT PRIMARY KEY,
+    status_name VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Create Quote Table
+CREATE TABLE quote (
+    quote_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_number VARCHAR(10) NOT NULL UNIQUE,
+    custid INT NOT NULL,
+    associate_id VARCHAR(10) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    create_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    commission DECIMAL(5,2) NOT NULL,  
+    status_id INT NOT NULL,
+    FOREIGN KEY (custid) REFERENCES customers(custid), 
+    FOREIGN KEY (associate_id) REFERENCES employees(associate_id),
+    FOREIGN KEY (status_id) REFERENCES quote_status(status_id)
+);
+
+-- Create Quote Line Item Table (links quotes with parts)
+CREATE TABLE quote_line_item (
+    line_id INT AUTO_INCREMENT PRIMARY KEY,
+    quote_id INT NOT NULL,
+    part_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    unit_price DECIMAL(10,2) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (quote_id) REFERENCES quote(quote_id),
+    FOREIGN KEY (part_id) REFERENCES parts(part_id)
+);
+
+-- Create Quote Note Table 
+CREATE TABLE quote_note (
+    note_id INT AUTO_INCREMENT PRIMARY KEY,
+    quote_id INT NOT NULL,
+    note_text TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (quote_id) REFERENCES quote(quote_id)
+);
+
+-- Create Quote Authorized table
+CREATE TABLE athorized_orders (
+    fo_id INT AUTO_INCREMENT PRIMARY KEY,
+    quote_id INT NOT NULL,
+    authorized_by VARCHAR(255) NOT NULL,
+    finalized_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (quote_id) REFERENCES quote(quote_id),
+    FOREIGN KEY (authorized_by) REFERENCES employees(associate_id)
+);
+
+-- Create Purchase Order
+CREATE TABLE purchase_order (
+    po_id INT AUTO_INCREMENT PRIMARY KEY,
+    quote_id INT NOT NULL,
+    purchased_by VARCHAR(255) NOT NULL,
+    purchase_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (quote_id) REFERENCES quote(quote_id),
+    FOREIGN KEY (purchased_by) REFERENCES employees(associate_id)
+);
+
+
+-- Create Discount table 
+CREATE TABLE discount (
+    dis_id INT AUTO_INCREMENT PRIMARY KEY,
+    quote_id INT NOT NULL, 
+    discount_type  VARCHAR(10) DEFAULT 'fixed',
+    discount_amount DECIMAL(5,2) DEFAULT 0.0,
+    applied_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (quote_id) REFERENCES quote(quote_id)
+); 
+
+
+
+

@@ -1,0 +1,5 @@
+This is the first app which will have all the settings for our infrastructure "\n"
+The setting.py is where will declared new app which is our project, the templates (all the interfaces (html file)) "\n"
+The urls is the link to our app. "\n"
+The other parts or file are not important now."\n"
+I know my explaination is not good, but you guys can find more informations about Django online 

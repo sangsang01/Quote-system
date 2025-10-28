@@ -1,0 +1,108 @@
+{% extends 'locals/base.html' %}  
+{% load quote_filters %}
+{% block content %}
+ <style>
+    th a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    th a:hover {
+        color:blue;
+        text-decoration: underline; 
+    }
+  </style>
+<!-- Header --> 
+<header class="bg-dark py-5">     
+    <div class="container px-4 px-lg-5 my-5">         
+        <div class="text-center text-white">             
+            <h1 class="display-4 fw-bolder">Administrative Interface</h1>         
+        </div>     
+    </div> 
+</header>  
+
+<!-- Main body for page --> 
+<section class="py-5">     
+    <div class="container px-4 px-lg-5 mt-5">         
+        <div class="row justify-content-center">  
+            <div class="col-12 mt-3">
+                
+                <h5>{% if customers_filtered %}Search Results:{% else %}All Sales Employees:{% endif %}</h5>
+                
+                <a href="{% url 'sign_up' %}">
+                    <button style="width: 100px;float: right;" class="btn btn-primary" type="submit" name="add_emp">Add Employee</button>
+                </a>
+                <a href="{% url 'deactive_user' %}" class="btn btn-danger">
+                    <button style="width: 300px;float: right;" class="btn" type="submit" name="deactivate_user">Deactivate A Employee</button>
+                </a>
+                <div style="height: 40px;"></div>
+                <!-- Search for specific emplopyees -->
+                    <form method="POST" action="{% url 'manage_emp' %}">
+                    {% csrf_token %}
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" name="input" value="{{search}}"
+                                placeholder="Search by ID#, First name, Last name...">
+                            <button class="btn btn-outline-primary" type="submit" name="searchbutt">Search</button>
+                         </div>
+                    </form>
+                    <!-- Table headers -->
+                    <div class="table-responsive">    
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                {% for h in headers %}
+                                <th>
+                                    <a href="?sort={{ h.col }}&direction={% if sort == h.col and direction == 'down' %}up{% else %}down{% endif %}">
+                                        {{ h.header }}
+                                        {% if sort == column %}
+                                            {% if direction == 'down' %}
+                                                🔽
+                                            {% else %}
+                                                🔼
+                                            {% endif %}
+                                        {% endif %}
+                                    </a>
+                                 </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+
+                    <!-- table rows/body -->
+                        <tbody>  
+                            {% for employee in employees %}
+                            <tr>
+                                <!-- MAKE SURE DB SCRIPT IS CHANGED TO ADD ADDY --> 
+                                <td>{{ employee.associate_id }}</td>
+                                <td>{{ employee.emp_firstname }}</td>
+                                <td>{{ employee.emp_lastname }}</td>
+                                <td>{{ employee.emp_username }}</td>
+                                <td>{{ employee.emp_password }}</td>
+                                <td>${{ employee.commission_amount }}</td>
+                                <td>{{ employee.status }}</td>
+                                <td>{{ employee.emp_address }}</td>
+
+                                <td>
+                                    <form method="POST" action="{% url 'manage_emp' %}">
+                                        <a href="{% url 'edit_emp' associate_id=employee.associate_id %}" class="btn btn-success btn-sm">
+                                            Edit
+                                        </a>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>           
+        </div>     
+    </div> 
+</section> 
+
+<!-- Footer --> 
+<div style="height: 255px;"></div>
+<footer class="py-5 bg-dark">     
+    <div class="container">         
+        <p class="m-0 text-center text-white">Copyright &copy; Quote System 2025</p>     
+    </div> 
+</footer> 
+{% endblock %}
